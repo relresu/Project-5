@@ -385,10 +385,13 @@ class StatsDashboard(tk.Tk):
         s = compute_stats(self.data)
 
         fig = plt.figure(figsize=(8.5, 11), facecolor="white")
-        gs = fig.add_gridspec(4, 2, height_ratios=[0.5, 3.3, 2.7, 1.5], hspace=0.65, wspace=0.3)
+
+        # Sections are positioned with explicit [left, bottom, width, height]
+        # figure-fraction rectangles (rather than GridSpec) so the table gets
+        # a guaranteed, generous height regardless of how many rows it has.
 
         # ── title ────────────────────────────────────────────────────────────
-        ax_title = fig.add_subplot(gs[0, :])
+        ax_title = fig.add_axes([0.06, 0.93, 0.88, 0.05])
         ax_title.axis("off")
         ax_title.text(0.5, 0.7, "Descriptive Statistics Report",
                       ha="center", va="center", fontsize=18, fontweight="bold",
@@ -397,7 +400,7 @@ class StatsDashboard(tk.Tk):
                       ha="center", va="center", fontsize=9, color="#555")
 
         # ── summary table ────────────────────────────────────────────────────
-        ax_table = fig.add_subplot(gs[1, :])
+        ax_table = fig.add_axes([0.06, 0.50, 0.88, 0.40])
         ax_table.axis("off")
         rows = [[name, val if isinstance(val, str) else f"{val:.4f}"]
                 for name, val in s.items()]
@@ -414,7 +417,7 @@ class StatsDashboard(tk.Tk):
                 cell.set_facecolor("#f7f9fc" if row % 2 == 0 else "#ffffff")
 
         # ── histogram ────────────────────────────────────────────────────────
-        ax_hist = fig.add_subplot(gs[2, 0])
+        ax_hist = fig.add_axes([0.08, 0.24, 0.38, 0.21])
         ax_hist.hist(self.data, bins=20, color="#4a90d9", edgecolor="white", alpha=0.85)
         ax_hist.axvline(s["Mean"], color="#e74c3c", linestyle="--", linewidth=1.5,
                         label=f"Mean = {s['Mean']:.1f}")
@@ -426,7 +429,7 @@ class StatsDashboard(tk.Tk):
         ax_hist.legend(fontsize=7)
 
         # ── box plot ─────────────────────────────────────────────────────────
-        ax_box = fig.add_subplot(gs[2, 1])
+        ax_box = fig.add_axes([0.56, 0.24, 0.38, 0.21])
         ax_box.boxplot(self.data, orientation="vertical", patch_artist=True,
                        boxprops=dict(facecolor="#4a90d9", alpha=0.6),
                        medianprops=dict(color="#e74c3c", linewidth=2),
@@ -437,7 +440,7 @@ class StatsDashboard(tk.Tk):
         ax_box.set_xticks([])
 
         # ── interpretation ───────────────────────────────────────────────────
-        ax_interp = fig.add_subplot(gs[3, :])
+        ax_interp = fig.add_axes([0.06, 0.04, 0.88, 0.16])
         ax_interp.axis("off")
         ax_interp.text(0, 1.0, "Interpretation", fontsize=11, fontweight="bold",
                        color="#1e3a5f", va="top")
